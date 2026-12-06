@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keranjang Belanja - MP Shop</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="main-content-wrapper" style="min-height: 100vh;">
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+      <div class="navbar-left">
+        <a href="index.html" class="icon-button" title="Kembali ke Dashboard" style="text-decoration: none;">
+          <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <div class="buyer-brand">
+          <div class="brand-badge">MP</div>
+          <span class="brand-title">MP Shop</span>
+        </div>
+      </div>
+
+      <div class="navbar-right">
+        <a href="index.html" class="btn-auth-link" style="background-color: #64748b;">
+          <i class="fa-solid fa-store"></i> Lanjut Belanja
+        </a>
+      </div>
+    </header>
+
+    <!-- Isi Halaman Keranjang -->
+    <main class="content-body" style="max-width: 960px;">
+      <div class="view-header">
+        <h2 class="view-title">Keranjang Belanja</h2>
+        <p class="view-subtitle">Periksa barang pesanan Anda sebelum melakukan pembayaran.</p>
+      </div>
+
+      <!-- Container jika keranjang kosong -->
+      <div id="cart-empty" class="empty-state hidden" style="background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 4rem 1rem;">
+        <i class="fa-solid fa-basket-shopping" style="font-size: 3rem; color: #cbd5e1; margin-bottom: 1rem;"></i>
+        <h3 style="font-size: 1.1rem; color: #1e293b; margin-bottom: 6px;">Keranjang belanja kamu masih kosong</h3>
+        <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 1.5rem;">Yuk, pilih barang impianmu di katalog toko!</p>
+        <a href="index.html" class="btn-auth-link" style="display: inline-flex; width: auto;">
+          <i class="fa-solid fa-bag-shopping"></i> Mulai Belanja Sekarang
+        </a>
+      </div>
+
+      <!-- Container jika ada barang -->
+      <div id="cart-content" class="admin-grid-layout" style="grid-template-columns: 1fr; gap: 1.5rem;">
+        
+        <!-- List Daftar Barang -->
+        <div class="admin-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-box-open"></i> Produk yang Dipilih (<span id="cart-item-count">0</span>)</h3>
+          </div>
+          <div id="cart-items-list" style="padding: 1rem; display: flex; flex-direction: column; gap: 1rem;">
+            <!-- Item produk dirender di sini via keranjang.js -->
+          </div>
+        </div>
+
+        <!-- Ringkasan Total & Pembayaran -->
+        <div class="admin-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-receipt"></i> Ringkasan Belanja</h3>
+          </div>
+          <div style="padding: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem; font-size: 0.85rem; color: #64748b;">
+              <span>Total Harga Produk</span>
+              <strong id="cart-subtotal" style="color: #1e293b;">Rp 0</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem; font-size: 0.85rem; color: #64748b;">
+              <span>Biaya Layanan</span>
+              <strong style="color: #10b981;">Gratis</strong>
+            </div>
+            <hr style="border: none; border-top: 1px solid #e2e8f0; margin-bottom: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+              <span style="font-size: 1rem; font-weight: 700; color: #1e293b;">Total Bayar</span>
+              <strong id="cart-grand-total" style="font-size: 1.3rem; font-weight: 800; color: #4f46e5;">Rp 0</strong>
+            </div>
+
+            <button id="btn-checkout" class="btn-submit btn-indigo" style="padding: 14px; font-size: 0.85rem;">
+              <i class="fa-solid fa-credit-card"></i> Beli Sekarang
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="toast-notification hidden">
+    <i class="fa-solid fa-circle-check toast-icon"></i>
+    <span id="toast-message">Notifikasi</span>
+  </div>
+
+  <script src="./JS/integrasi.js"></script>
+  <script src="./JS/keranjang.js"></script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MP Shop - Dashboard</title>
+
+  <!-- Deteksi role instan sebelum browser menggambar body -->
+  <script>
+    (function () {
+      try {
+        const user = JSON.parse(localStorage.getItem("mpshop_current_user"));
+        if (user && user.role === "admin") {
+          document.documentElement.classList.add("admin-mode");
+        }
+        // Kunci sidebar langsung sebelum body dirender
+        if (localStorage.getItem("mpshop_sidebar_collapsed") === "true" && window.innerWidth >= 768) {
+          document.documentElement.classList.add("sidebar-collapsed");
+        }
+      } catch (e) { }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div id="sidebar-overlay" class="overlay hidden"></div>
+
+  <div class="app-layout">
+
+    <!-- SIDEBAR NAVIGASI (Hanya muncul jika login sebagai Admin) -->
+    <aside id="sidebar" class="sidebar hidden">
+      <div class="sidebar-header">
+        <div class="brand-wrapper">
+          <div class="brand-badge">MP</div>
+          <span class="sidebar-text brand-title">MP Shop Admin</span>
+        </div>
+        <button id="close-sidebar-mobile" class="mobile-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item active">
+          <i class="fa-solid fa-gauge nav-icon"></i>
+          <span class="sidebar-text">Dashboard</span>
+        </a>
+        <a href="produk.html" class="nav-item">
+          <i class="fa-solid fa-boxes-stacked nav-icon"></i>
+          <span class="sidebar-text">Katalog Produk</span>
+        </a>
+        <a href="kategori.html" class="nav-item">
+          <i class="fa-solid fa-tags nav-icon"></i>
+          <span class="sidebar-text">Katalog Kategori</span>
+        </a>
+        <a href="transaksi.html" class="nav-item">
+          <i class="fa-solid fa-truck-fast nav-icon"></i>
+          <span class="sidebar-text">Kelola Pesanan</span>
+        </a>
+        <a href="pengguna.html" class="nav-item">
+          <i class="fa-solid fa-user-clock nav-icon"></i>
+          <span class="sidebar-text">Akun Login</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-profile-card">
+          <div class="admin-profile-info">
+            <div class="admin-avatar">AD</div>
+            <div class="sidebar-text profile-meta">
+              <p class="profile-name">Admin Utama</p>
+              <p class="profile-email">admin@mpshop.com</p>
+            </div>
+          </div>
+          <button onclick="SharedApp.logout()" title="Keluar Akun" class="sidebar-logout-btn">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA DASHBOARD -->
+    <div class="main-content-wrapper">
+      <header class="top-navbar">
+        <div class="navbar-left">
+          <button id="toggle-sidebar" class="icon-button hidden"><i class="fa-solid fa-bars"></i></button>
+
+          <div id="buyer-logo" class="buyer-brand">
+            <div class="brand-badge">MP</div>
+            <span class="brand-title">MP Shop</span>
+          </div>
+        </div>
+
+        <div class="navbar-right">
+          <div class="search-container">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="search-input" placeholder="Cari barang di MP Shop...">
+          </div>
+
+          <!-- Ganti elemen tombol cart lama dengan ini: -->
+          <a href="keranjang.html" class="icon-button cart-btn" title="Buka Keranjang" style="text-decoration: none;">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span id="cart-counter" class="cart-counter-badge">0</span>
+          </a>
+
+          <!-- Profil Pengguna / Tombol Masuk Kanan Atas -->
+          <div id="header-user-area"></div>
+        </div>
+      </header>
+
+      <main class="content-body">
+        <div class="welcome-banner">
+          <div class="banner-status-tag">
+            <span class="status-pulse-dot"></span> Toko Sedang Buka
+          </div>
+          <h2>Selamat Datang di MP Shop</h2>
+          <p id="banner-description">Temukan kebutuhan harian dan barang berkualitas pilihan toko kami.</p>
+        </div>
+
+        <!-- Kartu Statistik (Admin Only) -->
+        <div id="admin-metrics" class="metrics-grid hidden">
+          <div class="metric-card">
+            <div class="metric-icon bg-indigo"><i class="fa-solid fa-wallet"></i></div>
+            <div>
+              <p class="metric-label">Pendapatan</p>
+              <p class="metric-value">Rp 12.8M</p>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon bg-emerald"><i class="fa-solid fa-boxes-stacked"></i></div>
+            <div>
+              <p class="metric-label">Total Produk</p>
+              <p class="metric-value" id="metric-total-products">0 Item</p>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon bg-amber"><i class="fa-solid fa-cart-arrow-down"></i></div>
+            <div>
+              <p class="metric-label">Total Transaksi</p>
+              <p class="metric-value" id="metric-total-transactions">0 Transaksi</p>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon bg-rose"><i class="fa-solid fa-star"></i></div>
+            <div>
+              <p class="metric-label">Rating Toko</p>
+              <p class="metric-value">4.9 / 5.0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Produk Section -->
+        <section class="products-section">
+          <div class="section-header">
+            <div>
+              <h3 class="section-title">Produk Pilihan MP Shop</h3>
+              <p class="section-subtitle">Pilih barang favorit Anda dan pesan sekarang.</p>
+            </div>
+            <div class="category-filters" id="category-filters"></div>
+          </div>
+
+          <div id="product-grid" class="product-grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast-notification hidden">
+    <i class="fa-solid fa-circle-check toast-icon"></i>
+    <span id="toast-message">Notifikasi</span>
+  </div>
+
+  <script src="./JS/integrasi.js"></script>
+  <script src="./JS/dashboard.js"></script>
+</body>
+
+</html>

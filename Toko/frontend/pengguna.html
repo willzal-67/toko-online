@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pantau Login Akun - MP Shop Admin</title>
+
+  <!-- Proteksi Halaman Admin -->
+  <script>
+    (function () {
+      try {
+        const user = JSON.parse(localStorage.getItem("mpshop_current_user"));
+        if (!user || user.role !== "admin") {
+          window.location.replace("index.html");
+        }
+        if (localStorage.getItem("mpshop_sidebar_collapsed") === "true" && window.innerWidth >= 768) {
+          document.documentElement.classList.add("sidebar-collapsed");
+        }
+      } catch (err) {
+        window.location.replace("index.html");
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="sidebar-overlay" class="overlay hidden"></div>
+
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-wrapper">
+          <div class="brand-badge">MP</div>
+          <span class="sidebar-text brand-title">MP Shop Admin</span>
+        </div>
+        <button id="close-sidebar-mobile" class="mobile-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="index.html" class="nav-item">
+          <i class="fa-solid fa-gauge nav-icon"></i>
+          <span class="sidebar-text">Dashboard</span>
+        </a>
+        <a href="produk.html" class="nav-item">
+          <i class="fa-solid fa-boxes-stacked nav-icon"></i>
+          <span class="sidebar-text">Katalog Produk</span>
+        </a>
+        <a href="kategori.html" class="nav-item">
+          <i class="fa-solid fa-tags nav-icon"></i>
+          <span class="sidebar-text">Katalog Kategori</span>
+        </a>
+        <a href="transaksi.html" class="nav-item">
+          <i class="fa-solid fa-truck-fast nav-icon"></i>
+          <span class="sidebar-text">Kelola Pesanan</span>
+        </a>
+        <a href="pengguna.html" class="nav-item active">
+          <i class="fa-solid fa-user-clock nav-icon"></i>
+          <span class="sidebar-text">Akun Login</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-profile-card">
+          <div class="admin-profile-info">
+            <div class="admin-avatar">AD</div>
+            <div class="sidebar-text profile-meta">
+              <p class="profile-name">Admin Utama</p>
+              <p class="profile-email">admin@mpshop.com</p>
+            </div>
+          </div>
+          <button onclick="SharedApp.logout()" title="Keluar Akun" class="sidebar-logout-btn">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-content-wrapper">
+      <header class="top-navbar">
+        <div class="navbar-left">
+          <button id="toggle-sidebar" class="icon-button"><i class="fa-solid fa-bars"></i></button>
+          <span class="brand-title" style="color: #0f172a; font-size: 1rem;">Pantau Login Akun</span>
+        </div>
+        <div class="navbar-right">
+          <span class="badge-admin">Mode Admin</span>
+        </div>
+      </header>
+
+      <main class="content-body">
+        <div class="view-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h2 class="view-title">Riwayat Login Pengguna</h2>
+            <p class="view-subtitle">Pantau daftar akun yang pernah masuk ke web dan waktu terakhir aksesnya.</p>
+          </div>
+          <button id="btn-refresh-users" class="btn-submit btn-indigo" style="width: auto; padding: 10px 18px;">
+            <i class="fa-solid fa-rotate-right"></i> Segarkan Data
+          </button>
+        </div>
+
+        <!-- Ringkasan Statistik Login -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div class="admin-card" style="padding: 1.25rem; margin-bottom: 0;">
+            <p style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Akun Pernah Login</p>
+            <h3 id="stat-logged-in" style="font-size: 1.4rem; font-weight: 800; color: #4f46e5; margin-top: 4px;">0 Akun</h3>
+          </div>
+          <div class="admin-card" style="padding: 1.25rem; margin-bottom: 0;">
+            <p style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Login Hari Ini</p>
+            <h3 id="stat-today-login" style="font-size: 1.4rem; font-weight: 800; color: #10b981; margin-top: 4px;">0 Akun</h3>
+          </div>
+          <div class="admin-card" style="padding: 1.25rem; margin-bottom: 0;">
+            <p style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Total Akun Terdaftar</p>
+            <h3 id="stat-total-users" style="font-size: 1.4rem; font-weight: 800; color: #1e293b; margin-top: 4px;">0 Akun</h3>
+          </div>
+        </div>
+
+        <!-- Tabel Daftar Akun & Waktu Login Terakhir -->
+        <div class="admin-card">
+          <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+            <h3><i class="fa-solid fa-users-viewfinder"></i> Daftar Aktivitas Login Akun</h3>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <div id="login-filter-group" style="display: flex; gap: 6px;">
+                <button type="button" class="filter-btn active" data-filter="logged_in" style="font-size: 0.75rem; padding: 5px 12px;">
+                  Pernah Login
+                </button>
+                <button type="button" class="filter-btn" data-filter="all" style="font-size: 0.75rem; padding: 5px 12px;">
+                  Semua Akun
+                </button>
+              </div>
+              <input type="text" id="search-user-input" placeholder="Cari nama atau email..." style="font-size: 0.75rem; padding: 6px 12px; border: 1px solid #cbd5e1; border-radius: 8px; outline: none; min-width: 190px;">
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 55px;">No</th>
+                  <th>Pengguna</th>
+                  <th>Email</th>
+                  <th>Peran</th>
+                  <th>Terakhir Kali Login</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="user-login-list"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast-notification hidden">
+    <i class="fa-solid fa-circle-check toast-icon"></i>
+    <span id="toast-message">Notifikasi</span>
+  </div>
+
+  <script src="./JS/integrasi.js"></script>
+  <script src="./JS/pengguna.js"></script>
+</body>
+</html>

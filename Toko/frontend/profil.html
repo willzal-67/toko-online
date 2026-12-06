@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Profil Pembeli - MP Shop</title>
+
+  <!-- Proteksi: Cegah Admin atau Tamu yang belum login mengakses halaman ini -->
+  <script>
+    (function () {
+      try {
+        const user = JSON.parse(localStorage.getItem("mpshop_current_user"));
+        if (!user) {
+          alert("Silakan masuk ke akun pembeli terlebih dahulu.");
+          window.location.replace("login.html");
+        } else if (user.role === "admin") {
+          alert("Akses ditolak: Admin tidak diizinkan mengedit profil melalui halaman ini.");
+          window.location.replace("index.html");
+        }
+      } catch (err) {
+        window.location.replace("index.html");
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="main-content-wrapper" style="min-height: 100vh;">
+    <!-- Top Navbar Header -->
+    <header class="top-navbar">
+      <div class="navbar-left">
+        <a href="index.html" class="icon-button" title="Kembali ke Dashboard" style="text-decoration: none;">
+          <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <div class="buyer-brand">
+          <div class="brand-badge">MP</div>
+          <span class="brand-title">MP Shop</span>
+        </div>
+      </div>
+
+      <div class="navbar-right">
+        <a href="index.html" class="btn-auth-link" style="background-color: #64748b;">
+          <i class="fa-solid fa-store"></i> Beranda Belanja
+        </a>
+      </div>
+    </header>
+
+    <!-- Konten Utama Profil -->
+    <main class="content-body" style="max-width: 860px;">
+      
+      <div class="view-header">
+        <h2 class="view-title">Pengaturan Profil Pembeli</h2>
+        <p class="view-subtitle">Kelola identitas, keamanan, dan status akun belanja Anda.</p>
+      </div>
+
+      <!-- Ringkasan Info Pengguna -->
+      <div class="admin-card" style="padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <div id="profile-avatar" class="user-avatar-circle" style="width: 54px; height: 54px; font-size: 1.25rem;">
+            U
+          </div>
+          <div>
+            <h3 id="profile-display-name" style="font-size: 1.1rem; font-weight: 700; color: #1e293b;">Nama Pembeli</h3>
+            <p id="profile-display-email" style="font-size: 0.8rem; color: #64748b; margin-top: 2px;">email@contoh.com</p>
+          </div>
+        </div>
+        <div>
+          <span class="cat-pill" style="background-color: #ecfdf5; color: #047857; font-size: 0.75rem; padding: 4px 12px;">
+            <i class="fa-solid fa-circle-check"></i> Akun Pembeli Aktif
+          </span>
+        </div>
+      </div>
+
+      <div class="admin-grid-layout" style="grid-template-columns: 1fr; gap: 1.5rem;">
+        
+        <!-- ================= BAGIAN 1: UBAH NAMA (7 HARI SEKALI) ================= -->
+        <div class="admin-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-id-card"></i> Ubah Nama Lengkap</h3>
+          </div>
+          <form id="form-edit-name" class="form-standard">
+            <div id="name-status-box" class="alert-box success"></div>
+
+            <div class="form-group">
+              <label for="input-name">Nama Lengkap Baru</label>
+              <input type="text" id="input-name" required placeholder="Masukkan nama lengkap Anda">
+              <small style="color: #64748b; font-size: 0.7rem; margin-top: 4px; display: block;">
+                * Sesuai ketentuan, Anda hanya dapat mengubah nama lengkap sekali dalam 7 hari.
+              </small>
+            </div>
+
+            <button type="submit" id="btn-save-name" class="btn-submit btn-indigo" style="width: auto; padding: 10px 20px;">
+              <i class="fa-solid fa-floppy-disk"></i> Simpan Nama Baru
+            </button>
+          </form>
+        </div>
+
+        <!-- ================= BAGIAN 2: KEAMANAN KATA SANDI (30 HARI SEKALI) ================= -->
+        <div class="admin-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-shield-halved"></i> Keamanan Akun (Kata Sandi)</h3>
+          </div>
+          <form id="form-edit-security" class="form-standard">
+            <div id="security-status-box" class="alert-box success"></div>
+
+            <!-- Email Ditampilkan Sebagai Readonly / Tidak Dapat Diubah -->
+            <div class="form-group">
+              <label for="input-email">Alamat Email Terdaftar</label>
+              <input type="email" id="input-email" disabled readonly style="background-color: #f1f5f9; cursor: not-allowed; color: #64748b;">
+              <small style="color: #64748b; font-size: 0.7rem; margin-top: 4px; display: block;">
+                <i class="fa-solid fa-lock"></i> Alamat email terdaftar bersifat permanen dan tidak dapat diubah.
+              </small>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="input-new-password">Kata Sandi Baru</label>
+                <input type="password" id="input-new-password" required minlength="4" placeholder="Minimal 4 karakter">
+              </div>
+              <div class="form-group">
+                <label for="input-current-password">Kata Sandi Saat Ini <span style="color:#ef4444;">*</span></label>
+                <input type="password" id="input-current-password" required placeholder="Konfirmasi kata sandi lama">
+              </div>
+            </div>
+
+            <small style="color: #64748b; font-size: 0.7rem; margin-bottom: 12px; display: block;">
+              * Pembaruan kata sandi dibatasi maksimal satu kali setiap 30 hari untuk menjaga keamanan akun.
+            </small>
+
+            <button type="submit" id="btn-save-security" class="btn-submit btn-emerald" style="width: auto; padding: 10px 20px;">
+              <i class="fa-solid fa-key"></i> Simpan Kata Sandi Baru
+            </button>
+          </form>
+        </div>
+
+        <!-- ================= BAGIAN 3: LOGOUT & HAPUS AKUN ================= -->
+        <div class="admin-card" style="border-color: #fecdd3;">
+          <div class="card-header" style="background-color: #fff1f2;">
+            <h3 style="color: #be123c;"><i class="fa-solid fa-triangle-exclamation"></i> Kelola & Tindakan Akun</h3>
+          </div>
+          <div style="padding: 1.5rem; display: flex; flex-direction: column; gap: 1.25rem;">
+            
+            <!-- Logout -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <h4 style="font-size: 0.9rem; font-weight: 700; color: #1e293b;">Keluar dari Akun (Logout)</h4>
+                <p style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">Keluar dari sesi akun saat ini. Anda dapat masuk kembali kapan saja.</p>
+              </div>
+              <button type="button" id="btn-logout-profile" class="btn-submit" style="background-color: #64748b; width: auto; padding: 10px 20px;">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar Akun
+              </button>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid #fecdd3;">
+
+            <!-- Hapus Akun -->
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <h4 style="font-size: 0.9rem; font-weight: 700; color: #be123c;">Hapus Akun Secara Permanen</h4>
+                <p style="font-size: 0.75rem; color: #64748b; margin-top: 2px;">Akun dan data Anda akan langsung dihapus dari sistem secara permanen.</p>
+              </div>
+              <button type="button" id="btn-delete-account" class="btn-submit" style="background-color: #e11d48; width: auto; padding: 10px 20px;">
+                <i class="fa-solid fa-trash-can"></i> Hapus Akun Saya
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast-notification hidden">
+    <i class="fa-solid fa-circle-check toast-icon"></i>
+    <span id="toast-message">Notifikasi</span>
+  </div>
+
+  <script src="./JS/integrasi.js"></script>
+  <script src="./JS/profil.js"></script>
+</body>
+</html>

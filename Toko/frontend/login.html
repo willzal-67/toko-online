@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk - MP Shop</title>
+
+  <script>
+  (function () {
+    try {
+      const user = JSON.parse(localStorage.getItem("mpshop_current_user"));
+      // Jika sudah login, tidak perlu login/regis lagi
+      if (user) {
+        window.location.replace("index.html");
+      }
+    } catch (err) {}
+  })();
+  </script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="auth-page-wrapper">
+    <div class="auth-card">
+      <div class="auth-card-header">
+        <div class="brand-wrapper" style="margin-bottom: 8px;">
+          <div class="brand-badge small">MP</div>
+          <span class="brand-title" style="font-size: 0.95rem;">MP Shop</span>
+        </div>
+        <h2>Masuk ke Akun Anda</h2>
+        <p style="font-size: 0.75rem; color: #cbd5e1; margin-top: 4px;">Gunakan email dan kata sandi yang telah didaftarkan.</p>
+      </div>
+
+      <div class="auth-card-body">
+        <div id="auth-alert" class="alert-box hidden"></div>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label for="login-email">Alamat Email</label>
+            <input type="email" id="login-email" required placeholder="contoh@email.com">
+          </div>
+          <div class="form-group">
+            <label for="login-password">Kata Sandi</label>
+            <input type="password" id="login-password" required placeholder="••••••••">
+          </div>
+          
+          <button type="submit" class="btn-submit btn-indigo">
+            <i class="fa-solid fa-right-to-bracket"></i> Masuk Sekarang
+          </button>
+        </form>
+
+        <p class="auth-helper-text">
+          Belum punya akun? <a href="register.html">Daftar terlebih dahulu</a>
+        </p>
+
+        <div class="demo-box">
+          <strong>Akun Demo Admin:</strong><br>
+          Email: <code>admin@mpshop.com</code> | Sandi: <code>admin123</code>
+        </div>
+
+        <p class="auth-helper-text" style="margin-top: 10px;">
+          <a href="index.html" style="color: #64748b;"><i class="fa-solid fa-arrow-left"></i> Kembali ke Dashboard</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="./JS/integrasi.js"></script>
+  <script src="./JS/login.js"></script>
+</body>
+</html>

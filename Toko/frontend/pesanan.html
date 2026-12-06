@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pesanan Saya - MP Shop</title>
+
+  <script>
+    (function () {
+      try {
+        const user = JSON.parse(localStorage.getItem("mpshop_current_user"));
+        if (!user) {
+          window.location.replace("login.html");
+        } else if (user.role === "admin") {
+          window.location.replace("transaksi.html");
+        }
+      } catch (err) {
+        window.location.replace("index.html");
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="main-content-wrapper" style="min-height: 100vh;">
+    <header class="top-navbar">
+      <div class="navbar-left">
+        <a href="index.html" class="icon-button" title="Kembali ke Beranda" style="text-decoration: none;">
+          <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <div class="buyer-brand">
+          <div class="brand-badge">MP</div>
+          <span class="brand-title">MP Shop</span>
+        </div>
+      </div>
+
+      <div class="navbar-right" style="gap: 10px;">
+        <a href="keranjang.html" class="btn-auth-link" style="background-color: #4f46e5;">
+          <i class="fa-solid fa-cart-shopping"></i> Keranjang
+        </a>
+        <a href="index.html" class="btn-auth-link" style="background-color: #64748b;">
+          <i class="fa-solid fa-store"></i> Belanja Lagi
+        </a>
+      </div>
+    </header>
+
+    <main class="content-body" style="max-width: 920px;">
+      <div class="view-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h2 class="view-title">Status & Riwayat Pesanan</h2>
+          <p class="view-subtitle">Pantau proses pesanan Anda mulai dari konfirmasi hingga barang diantar.</p>
+        </div>
+        <button id="btn-refresh-orders" class="btn-submit btn-indigo" style="width: auto; padding: 10px 16px;">
+          <i class="fa-solid fa-rotate-right"></i> Cek Status Terbaru
+        </button>
+      </div>
+
+      <!-- Filter Status -->
+      <div id="order-filter-group" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem;">
+        <button type="button" class="filter-btn active" data-status="Semua">Semua</button>
+        <button type="button" class="filter-btn" data-status="Menunggu Diproses">Menunggu Diproses</button>
+        <button type="button" class="filter-btn" data-status="Diproses">Diproses</button>
+        <button type="button" class="filter-btn" data-status="Barang Diantar">Barang Diantar</button>
+        <button type="button" class="filter-btn" data-status="Selesai">Selesai</button>
+        <button type="button" class="filter-btn" data-status="Dibatalkan">Dibatalkan</button>
+      </div>
+
+      <!-- Daftar Pesanan -->
+      <div id="orders-list" style="display: flex; flex-direction: column; gap: 1.25rem;"></div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast-notification hidden">
+    <i class="fa-solid fa-circle-check toast-icon"></i>
+    <span id="toast-message">Notifikasi</span>
+  </div>
+
+  <script src="./JS/integrasi.js"></script>
+  <script src="./JS/pesanan.js"></script>
+</body>
+</html>
