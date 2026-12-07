@@ -72,7 +72,8 @@ const SharedApp = (() => {
         name: u.name,
         email: u.email,
         role: u.role,
-        lastLogin: u.last_login || null
+        lastLogin: u.last_login || null,
+        isOnline: Boolean(u.is_online)
       }));
     } catch (error) {
       console.error("Error getUsers:", error);
@@ -114,9 +115,43 @@ const SharedApp = (() => {
     }
   }
 
-  function logout() {
+  async function logout() {
+    const session = getSessionInfo();
+    const userId = session ? (session.id_user || session.id) : null;
+
+    if (userId) {
+      try {
+        await fetch(`${API_BASE_URL}/logout/${userId}`, {
+          method: "POST",
+          keepalive: true
+        });
+      } catch (error) {
+        console.error("Gagal mengirim status logout:", error);
+      }
+    }
+
     setCurrentUser(null);
     window.location.href = "index.html";
+  }
+
+  async function sendHeartbeat() {
+    const session = getSessionInfo();
+    const userId = session ? (session.id_user || session.id) : null;
+    if (!userId) return;
+
+    try {
+      await fetch(`${API_BASE_URL}/users/${userId}/heartbeat`, {
+        method: "POST"
+      });
+    } catch (e) {
+      // Abaikan jika koneksi sedang terputus sementara
+    }
+  }
+
+  // Jalankan heartbeat saat halaman dibuka & setiap 30 detik jika user sedang login
+  if (getSessionInfo()) {
+    sendHeartbeat();
+    setInterval(sendHeartbeat, 30000);
   }
 
   async function updateUserProfile(updatedFields) {
@@ -262,11 +297,31 @@ const SharedApp = (() => {
           : basePrice;
 
         let remainingDays = null;
+        let remainingLabel = null;
         if (discount > 0 && prod.discount_end_at) {
           const diffMs = new Date(prod.discount_end_at).getTime() - Date.now();
-          remainingDays = diffMs > 0 ? Math.ceil(diffMs / (24 * 60 * 60 * 1000)) : 0;
-        }
+          if (diffMs > 0) {
+            const totalMinutes = Math.floor(diffMs / (60 * 1000));
+            const days = Math.floor(totalMinutes / (24 * 60));
+            const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
+            const minutes = totalMinutes % 60;
 
+            remainingDays = Math.ceil(diffMs / (24 * 60 * 60 * 1000));
+
+            if (days > 0 && hours > 0) {
+              remainingLabel = `${days} hari ${hours} jam`;
+            } else if (days > 0) {
+              remainingLabel = `${days} hari`;
+            } else if (hours > 0) {
+              remainingLabel = `${hours} jam ${minutes} menit`;
+            } else {
+              remainingLabel = `${minutes > 0 ? minutes : 1} menit`;
+            }
+          } else {
+            remainingDays = 0;
+          }
+        }
+        
         return {
           id: prod.id_product,
           name: prod.name_product,
@@ -279,12 +334,14 @@ const SharedApp = (() => {
           discount,
           discountEndAt: prod.discount_end_at || null,
           remainingDays,
+          remainingLabel,
           stock: Number(prod.stock) || 0,
           rating: 4.9,
           picture: prod.picture || DEFAULT_PICTURE
         };
       });
     } catch (error) {
+      console.error("Error getProducts:", error);
       showToast("Gagal terhubung ke server (Produk).");
       return [];
     }
@@ -526,6 +583,27 @@ const SharedApp = (() => {
     }).format(Number(number) || 0);
   }
 
+  function formatCompactNumber(number) {
+    const num = Number(number) || 0;
+    const formatUnit = (val, suffix) => {
+      const formatted = val.toFixed(2).replace(/\.?0+$/, "").replace(".", ",");
+      return `${formatted}${suffix}`;
+    };
+
+    if (num >= 1_000_000_000) return formatUnit(num / 1_000_000_000, "M");
+    if (num >= 1_000_000) return formatUnit(num / 1_000_000, "JT");
+    if (num >= 1_000) return formatUnit(num / 1_000, "K");
+    return String(num);
+  }
+
+  function formatCompactRupiah(number) {
+    const num = Number(number) || 0;
+    if (num < 1_000) {
+      return formatRupiah(num);
+    }
+    return `Rp ${formatCompactNumber(num)}`;
+  }
+
   function showToast(message) {
     if (!message) return;
     const toast = document.getElementById("toast");
@@ -598,6 +676,7 @@ const SharedApp = (() => {
     updateUserProfile,
     deleteUserAccount,
     logout,
+    sendHeartbeat,
     getCategories,
     saveCategory,
     updateCategory,
@@ -616,6 +695,8 @@ const SharedApp = (() => {
     getAllOrders,
     updateOrderStatus,
     formatRupiah,
+    formatCompactNumber,
+    formatCompactRupiah,
     showToast,
     initSidebar
   };
