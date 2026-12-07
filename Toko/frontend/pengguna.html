@@ -103,12 +103,12 @@
         <!-- Ringkasan Statistik Login -->
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
           <div class="admin-card" style="padding: 1.25rem; margin-bottom: 0;">
-            <p style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Akun Pernah Login</p>
-            <h3 id="stat-logged-in" style="font-size: 1.4rem; font-weight: 800; color: #4f46e5; margin-top: 4px;">0 Akun</h3>
+            <p style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Sedang Online</p>
+            <h3 id="stat-online-users" style="font-size: 1.4rem; font-weight: 800; color: #10b981; margin-top: 4px;">0 Akun</h3>
           </div>
           <div class="admin-card" style="padding: 1.25rem; margin-bottom: 0;">
             <p style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Login Hari Ini</p>
-            <h3 id="stat-today-login" style="font-size: 1.4rem; font-weight: 800; color: #10b981; margin-top: 4px;">0 Akun</h3>
+            <h3 id="stat-today-login" style="font-size: 1.4rem; font-weight: 800; color: #4f46e5; margin-top: 4px;">0 Akun</h3>
           </div>
           <div class="admin-card" style="padding: 1.25rem; margin-bottom: 0;">
             <p style="font-size: 0.75rem; color: #64748b; font-weight: 600;">Total Akun Terdaftar</p>
@@ -122,11 +122,14 @@
             <h3><i class="fa-solid fa-users-viewfinder"></i> Daftar Aktivitas Login Akun</h3>
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
               <div id="login-filter-group" style="display: flex; gap: 6px;">
-                <button type="button" class="filter-btn active" data-filter="logged_in" style="font-size: 0.75rem; padding: 5px 12px;">
-                  Pernah Login
-                </button>
-                <button type="button" class="filter-btn" data-filter="all" style="font-size: 0.75rem; padding: 5px 12px;">
+                <button type="button" class="filter-btn active" data-filter="all" style="font-size: 0.75rem; padding: 5px 12px;">
                   Semua Akun
+                </button>
+                <button type="button" class="filter-btn" data-filter="online" style="font-size: 0.75rem; padding: 5px 12px;">
+                  Online
+                </button>
+                <button type="button" class="filter-btn" data-filter="offline" style="font-size: 0.75rem; padding: 5px 12px;">
+                  Offline
                 </button>
               </div>
               <input type="text" id="search-user-input" placeholder="Cari nama atau email..." style="font-size: 0.75rem; padding: 6px 12px; border: 1px solid #cbd5e1; border-radius: 8px; outline: none; min-width: 190px;">
