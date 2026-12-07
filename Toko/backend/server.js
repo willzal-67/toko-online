@@ -3,11 +3,19 @@ import cors from 'cors';
 import pool from './db.js';
 
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
+
+// Endpoint utama untuk mengecek apakah server backend berjalan di Vercel
+app.get('/', (req, res) => {
+    res.status(200).json({
+        status: 'OK',
+        message: 'Server Backend Toko Online Berhasil Berjalan!'
+    });
+});
 
 // Helper menghitung tanggal berakhir diskon dari jumlah hari
 async function resolveDiscountEndAt(idDiscount, discountDays) {
@@ -985,8 +993,11 @@ app.delete('/api/categories/:id', async (req, res) => {
     }
 });
 
-app.listen(port, () => {
-    console.log(`Server running at port ${port}`);
-});
+// Hanya jalankan listen() saat dijalankan di lokal, bukan di Vercel
+if (process.env.NODE_ENV !== 'production') {
+    app.listen(port, () => {
+        console.log(`Server running at port ${port}`);
+    });
+}
 
-module.exports = app;
+export default app;
