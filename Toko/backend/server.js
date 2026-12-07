@@ -75,7 +75,7 @@ app.post('/api/register', async (req, res) => {
     }
 });
 
-// Login Pengguna / Admin (Otomatis catat waktu terakhir login)
+// Login Pengguna / Admin (Otomatis set is_online = TRUE & catat waktu login)
 app.post('/api/login', async (req, res) => {
     const { email, password } = req.body;
     if (!email || !password) {
@@ -87,9 +87,11 @@ app.post('/api/login', async (req, res) => {
     try {
         const result = await pool.query(
             `UPDATE users
-             SET last_login = NOW()
+             SET last_login = NOW(),
+                 last_seen = NOW(),
+                 is_online = TRUE
              WHERE email = $1 AND password = $2
-             RETURNING id_user, name, email, password, role, last_name_change, last_security_change, last_login`,
+             RETURNING id_user, name, email, password, role, last_name_change, last_security_change, last_login, is_online`,
             [cleanEmail, password]
         );
 
@@ -109,13 +111,58 @@ app.post('/api/login', async (req, res) => {
     }
 });
 
-// Get All Users & Riwayat Login Terakhir (Untuk Halaman Admin)
+// Logout Pengguna / Admin (Langsung ubah status menjadi Offline)
+app.post('/api/logout/:id', async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).json({ message: 'ID pengguna tidak valid.' });
+    }
+
+    try {
+        await pool.query(
+            'UPDATE users SET is_online = FALSE WHERE id_user = $1',
+            [id]
+        );
+        res.status(200).json({ message: 'Logout berhasil.' });
+    } catch (error) {
+        console.error('Gagal logout:', error.message);
+        res.status(500).json({ message: 'Terjadi kesalahan saat logout.' });
+    }
+});
+
+// Heartbeat Aktivitas User (Menjaga status tetap Online selama tab terbuka)
+app.post('/api/users/:id/heartbeat', async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).json({ message: 'ID pengguna tidak valid.' });
+    }
+
+    try {
+        await pool.query(
+            'UPDATE users SET is_online = TRUE, last_seen = NOW() WHERE id_user = $1',
+            [id]
+        );
+        res.status(200).json({ ok: true });
+    } catch (error) {
+        res.status(500).json({ ok: false });
+    }
+});
+
+// Get All Users & Status Online/Offline (Untuk Halaman Admin)
 app.get('/api/users', async (req, res) => {
     try {
         const result = await pool.query(
-            `SELECT id_user, name, email, role, last_login
+            `SELECT id_user,
+                    name,
+                    email,
+                    role,
+                    last_login,
+                    CASE 
+                        WHEN is_online = TRUE AND last_seen >= NOW() - INTERVAL '2 minutes' THEN TRUE
+                        ELSE FALSE
+                    END AS is_online
              FROM users
-             ORDER BY last_login DESC NULLS LAST, id_user ASC`
+             ORDER BY is_online DESC, last_login DESC NULLS LAST, id_user ASC`
         );
         res.status(200).json(result.rows);
     } catch (error) {
@@ -124,7 +171,7 @@ app.get('/api/users', async (req, res) => {
     }
 });
 
-// Get User By ID (Mengambil data terbaru langsung dari PostgreSQL)
+// Get User By ID (Sekaligus memperbarui status aktif pengguna yang sedang login)
 app.get('/api/users/:id', async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isSafeInteger(id) || id <= 0) {
@@ -133,8 +180,11 @@ app.get('/api/users/:id', async (req, res) => {
 
     try {
         const result = await pool.query(
-            `SELECT id_user, name, email, password, role, last_name_change, last_security_change
-             FROM users WHERE id_user = $1`,
+            `UPDATE users
+             SET is_online = TRUE,
+                 last_seen = NOW()
+             WHERE id_user = $1
+             RETURNING id_user, name, email, password, role, last_name_change, last_security_change, last_login, is_online`,
             [id]
         );
         if (result.rows.length === 0) {
