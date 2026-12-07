@@ -1,6 +1,6 @@
 // --- MODULE PENYIMPANAN & INTEGRASI API BACKEND ---
 const SharedApp = (() => {
-  const API_BASE_URL = "https://tokonline-backend.vercel.app/";
+  const API_BASE_URL = "https://tokonline-backend.vercel.app/api";
   const DEFAULT_PICTURE = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80";
 
   let isCartBusy = false;
