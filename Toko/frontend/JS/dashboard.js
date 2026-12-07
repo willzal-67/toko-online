@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const cartCounter = document.getElementById("cart-counter");
   const metricTotalProducts = document.getElementById("metric-total-products");
   const metricTotalTransactions = document.getElementById("metric-total-transactions");
+  const metricTotalRevenue = document.getElementById("metric-total-revenue");
 
   let activeCategory = "Semua";
   let currentSearch = "";
@@ -24,13 +25,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (cartCounter) cartCounter.textContent = totalCount;
   }
 
-  // Hitung transaksi yang sudah berstatus "Selesai" saja
-  async function renderAdminTransactionMetric() {
-    if (!user || user.role !== "admin" || !metricTotalTransactions) return;
+  // Hitung jumlah transaksi & total pendapatan (format ringkas K/M/B)
+  async function renderAdminOrderMetrics() {
+    if (!user || user.role !== "admin") return;
 
     const orders = await SharedApp.getAllOrders();
-    const completedCount = orders.filter(o => o.status === "Selesai").length;
-    metricTotalTransactions.textContent = `${completedCount} Transaksi`;
+    const completedOrders = orders.filter(o => o.status === "Selesai");
+
+    if (metricTotalTransactions) {
+      metricTotalTransactions.textContent = `${SharedApp.formatCompactNumber(completedOrders.length)} Transaksi`;
+      metricTotalTransactions.title = `${completedOrders.length} Transaksi`;
+    }
+
+    if (metricTotalRevenue) {
+      const totalRevenue = completedOrders.reduce(
+        (sum, o) => sum + (Number(o.total_price) || 0),
+        0
+      );
+      metricTotalRevenue.textContent = SharedApp.formatCompactRupiah(totalRevenue);
+      metricTotalRevenue.title = SharedApp.formatRupiah(totalRevenue);
+    }
   }
 
   // Atur tampilan header & sidebar sesuai status login
@@ -161,9 +175,9 @@ document.addEventListener("DOMContentLoaded", async () => {
                 </span>
               </div>
 
-              ${hasDiscount && item.remainingDays !== null ? `
+              ${hasDiscount && item.remainingLabel ? `
                 <div style="font-size: 0.68rem; color: #e11d48; font-weight: 600; margin-bottom: 4px;">
-                  <i class="fa-regular fa-clock"></i> Promo berakhir dalam ${item.remainingDays} hari
+                  <i class="fa-regular fa-clock"></i> Promo berakhir dalam ${item.remainingLabel}
                 </div>
               ` : ''}
 
@@ -227,15 +241,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // Otomatis perbarui angka transaksi saat admin kembali ke tab dashboard
+  // Otomatis segarkan angka transaksi & pendapatan saat admin kembali ke tab dashboard
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && user && user.role === "admin") {
-      renderAdminTransactionMetric();
+      renderAdminOrderMetrics();
     }
   });
 
   await renderFilters();
   await renderProducts(true);
-  await renderAdminTransactionMetric();
+  await renderAdminOrderMetrics();
   await updateBadge();
 });
