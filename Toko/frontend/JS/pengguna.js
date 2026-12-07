@@ -13,13 +13,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   const btnRefresh = document.getElementById("btn-refresh-users");
   const filterGroup = document.getElementById("login-filter-group");
 
-  const statLoggedIn = document.getElementById("stat-logged-in");
+  const statOnlineUsers = document.getElementById("stat-online-users");
   const statTodayLogin = document.getElementById("stat-today-login");
   const statTotalUsers = document.getElementById("stat-total-users");
 
   let cachedUsers = [];
-  let activeFilter = "logged_in";
+  let activeFilter = "all";
   let currentSearch = "";
+
+  // Helper: Pastikan akun yang sedang aktif membuka halaman (Admin) selalu terbaca Online
+  function isUserOnline(u) {
+    return u.isOnline === true || u.id === user.id;
+  }
 
   function formatRelativeTime(dateString) {
     if (!dateString) return "Belum pernah login";
@@ -59,10 +64,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function updateStats() {
-    const loggedInUsers = cachedUsers.filter(u => u.lastLogin !== null);
-    const todayUsers = loggedInUsers.filter(u => isToday(u.lastLogin));
+    const onlineCount = cachedUsers.filter(isUserOnline).length;
+    const todayUsers = cachedUsers.filter(u => u.lastLogin !== null && isToday(u.lastLogin));
 
-    if (statLoggedIn) statLoggedIn.textContent = `${loggedInUsers.length} Akun`;
+    if (statOnlineUsers) statOnlineUsers.textContent = `${onlineCount} Akun`;
     if (statTodayLogin) statTodayLogin.textContent = `${todayUsers.length} Akun`;
     if (statTotalUsers) statTotalUsers.textContent = `${cachedUsers.length} Akun`;
   }
@@ -71,7 +76,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!tableBody) return;
 
     const filtered = cachedUsers.filter(u => {
-      const matchFilter = activeFilter === "all" ? true : u.lastLogin !== null;
+      const onlineStatus = isUserOnline(u);
+      let matchFilter = true;
+      if (activeFilter === "online") matchFilter = onlineStatus;
+      if (activeFilter === "offline") matchFilter = !onlineStatus;
+
       const keyword = currentSearch.toLowerCase();
       const matchSearch =
         u.name.toLowerCase().includes(keyword) ||
@@ -94,6 +103,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const initial = u.name.charAt(0).toUpperCase();
       const isAdmin = u.role === "admin";
       const hasLoggedIn = u.lastLogin !== null;
+      const isOnlineNow = isUserOnline(u);
 
       return `
         <tr>
@@ -122,13 +132,15 @@ document.addEventListener("DOMContentLoaded", async () => {
             `}
           </td>
           <td>
-            ${hasLoggedIn ? `
-              <span style="background: #ecfdf5; color: #059669; font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;">
-                <i class="fa-solid fa-circle-check"></i> Tercatat
+            ${isOnlineNow ? `
+              <span style="display: inline-flex; align-items: center; gap: 6px; background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; font-size: 0.72rem; font-weight: 700; padding: 4px 12px; border-radius: 999px;">
+                <span style="width: 7px; height: 7px; background: #10b981; border-radius: 50%; display: inline-block;"></span>
+                Online
               </span>
             ` : `
-              <span style="background: #f8fafc; color: #94a3b8; border: 1px solid #e2e8f0; font-size: 0.7rem; font-weight: 600; padding: 3px 10px; border-radius: 999px;">
-                Menunggu Login
+              <span style="display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; font-size: 0.72rem; font-weight: 700; padding: 4px 12px; border-radius: 999px;">
+                <span style="width: 7px; height: 7px; background: #94a3b8; border-radius: 50%; display: inline-block;"></span>
+                Offline
               </span>
             `}
           </td>
@@ -137,11 +149,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     }).join("");
   }
 
-  async function loadUsers(showNotif = false) {
-    if (tableBody) {
+  async function loadUsers(showNotif = false, showLoading = true) {
+    if (tableBody && showLoading) {
       tableBody.innerHTML = `
         <tr>
-          <td colspan="6" style="text-align: center; color: #94a3b8; padding: 24px;">Memuat riwayat login...</td>
+          <td colspan="6" style="text-align: center; color: #94a3b8; padding: 24px;">Memuat status pengguna...</td>
         </tr>
       `;
     }
@@ -149,7 +161,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateStats();
     renderTable();
     if (showNotif) {
-      SharedApp.showToast("Data aktivitas login berhasil diperbarui.");
+      SharedApp.showToast("Status pengguna berhasil diperbarui.");
     }
   }
 
@@ -172,8 +184,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   if (btnRefresh) {
-    btnRefresh.addEventListener("click", () => loadUsers(true));
+    btnRefresh.addEventListener("click", () => loadUsers(true, true));
   }
 
-  await loadUsers(false);
+  await loadUsers(false, true);
+
+  // Perbarui status Online/Offline secara otomatis setiap 15 detik
+  setInterval(() => loadUsers(false, false), 15000);
 });
