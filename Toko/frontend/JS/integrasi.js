@@ -625,6 +625,20 @@ const SharedApp = (() => {
 
     if (!sidebar) return;
 
+    // Pastikan tombol Keluar selalu muncul di bagian bawah sidebar
+    if (!sidebar.querySelector('[onclick*="logout"]')) {
+      const footer = document.createElement("div");
+      footer.className = "sidebar-footer";
+      footer.style.cssText = "padding: 12px 16px; border-top: 1px solid rgba(255, 255, 255, 0.1); margin-top: auto;";
+      footer.innerHTML = `
+        <button type="button" onclick="SharedApp.logout()" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 14px; background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span class="sidebar-text">Keluar Akun</span>
+        </button>
+      `;
+      sidebar.appendChild(footer);
+    }
+
     const isCollapsed = localStorage.getItem("mpshop_sidebar_collapsed") === "true";
     if (isCollapsed && window.innerWidth >= 768) {
       document.documentElement.classList.add("sidebar-collapsed");
@@ -666,6 +680,7 @@ const SharedApp = (() => {
       });
     }
   }
+
 
   return {
     getCurrentUser,
