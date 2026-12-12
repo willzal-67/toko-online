@@ -55,13 +55,13 @@ body {
   transform: translateX(0);
 }
 
+/* Tampilan Sidebar di Desktop (>= 768px) */
 @media (min-width: 768px) {
   .sidebar {
     position: static;
     transform: translateX(0);
   }
 
-  /* Berlaku langsung saat tag html memiliki class .sidebar-collapsed maupun .collapsed */
   html.sidebar-collapsed .sidebar,
   .sidebar.collapsed {
     width: 72px;
@@ -85,7 +85,6 @@ body {
     margin: 0;
   }
 
-  /* Kunci animasi transisi selama reload/pindah halaman agar tidak meloncat */
   html.sidebar-collapsed:not(.ready) .sidebar {
     transition: none !important;
   }
@@ -1157,45 +1156,33 @@ html.admin-mode #buyer-logo {
   display: none !important;
 }
 
-/* Menonaktifkan animasi transisi saat halaman baru dimuat */
 .sidebar.no-transition {
   transition: none !important;
 }
 
-/* 1. Mencegah scroll menyamping (horizontal) yang tidak perlu */
 html, body {
   overflow-x: hidden;
   max-width: 100%;
 }
 
-/* 2. Menyembunyikan scrollbar di semua elemen tapi fungsi scroll tetap jalan */
 * {
-  scrollbar-width: none;       /* Untuk Firefox */
-  -ms-overflow-style: none;    /* Untuk IE dan Edge lama */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 *::-webkit-scrollbar {
-  display: none;               /* Untuk Chrome, Safari, Opera, dan Edge baru */
+  display: none;
 }
 
 /* =====================================================================
    OPTIMASI RESPONSIF (DESKTOP, TABLET & HP)
    ===================================================================== */
 
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-
-html, body {
-  max-width: 100%;
-  overflow-x: hidden;
-}
-
 img {
   max-width: 100%;
 }
 
-/* 1. Tampilan Desktop Lebar (Agar konten tidak terlalu melebar) */
+/* 1. Tampilan Desktop Lebar (>= 1024px) */
 @media (min-width: 1024px) {
   .content-body {
     max-width: 1320px;
@@ -1206,7 +1193,6 @@ img {
 
 /* 2. Tampilan Tablet & HP (Layar <= 768px) */
 @media (max-width: 768px) {
-  /* Layout Utama & Sidebar Drawer HP */
   .app-layout {
     display: block;
   }
@@ -1214,14 +1200,20 @@ img {
   .main-content-wrapper {
     margin-left: 0 !important;
     width: 100% !important;
+    height: 100dvh !important;
   }
 
+  /* Sidebar HP: Memakai 100dvh agar tombol keluar di bagian bawah tidak terpotong */
   .sidebar {
     position: fixed !important;
     top: 0;
     left: 0;
     bottom: 0;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
     width: 260px !important;
+    display: flex !important;
+    flex-direction: column !important;
     z-index: 1000;
     transform: translateX(-100%);
     transition: transform 0.25s ease;
@@ -1235,6 +1227,18 @@ img {
     display: inline !important;
   }
 
+  .sidebar-nav {
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+  }
+
+  .sidebar-footer {
+    display: block !important;
+    flex-shrink: 0 !important;
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom)) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
   .overlay {
     position: fixed;
     inset: 0;
@@ -1246,7 +1250,7 @@ img {
     display: none !important;
   }
 
-  /* Navbar Atas: Rapi & Tidak Kepotong ke Samping */
+  /* Navbar Atas */
   .top-navbar {
     flex-wrap: wrap;
     height: auto !important;
@@ -1264,15 +1268,6 @@ img {
     margin-left: auto;
   }
 
-  /* Jika ada kolom pencarian di dalam navbar, turunkan ke baris kedua */
-  .top-navbar .search-wrapper,
-  .top-navbar .navbar-search {
-    order: 3;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-top: 4px;
-  }
-
   .header-user-profile {
     gap: 6px !important;
   }
@@ -1283,7 +1278,7 @@ img {
     white-space: nowrap;
   }
 
-  /* Ruang Konten & Kartu */
+  /* Ruang Konten & Form Admin */
   .content-body {
     padding: 1rem !important;
   }
@@ -1296,12 +1291,15 @@ img {
     font-size: 0.78rem !important;
   }
 
-  .admin-card {
+  .card-header {
     padding: 1rem !important;
-    border-radius: 12px;
   }
 
-  /* Filter Kategori & Status: Bisa Digulir ke Samping (Swipe) di HP */
+  .form-standard {
+    padding: 1rem !important;
+  }
+
+  /* Filter Kategori & Status: Swipe Horizontal di HP */
   #category-filters,
   #order-filter-group,
   #admin-order-filter,
@@ -1310,15 +1308,7 @@ img {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     padding-bottom: 6px;
-    scrollbar-width: none;
     width: 100%;
-  }
-
-  #category-filters::-webkit-scrollbar,
-  #order-filter-group::-webkit-scrollbar,
-  #admin-order-filter::-webkit-scrollbar,
-  #login-filter-group::-webkit-scrollbar {
-    display: none;
   }
 
   .filter-btn {
@@ -1328,7 +1318,7 @@ img {
     padding: 6px 12px !important;
   }
 
-  /* Grid Produk 2 Kolom di HP (Seperti Marketplace) */
+  /* Grid Produk 2 Kolom di HP */
   .product-grid {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -1371,7 +1361,7 @@ img {
     width: 100%;
   }
 
-  /* Tabel Admin (Produk, Kategori, Pantau Login) Otomatis Scroll Horizontal */
+  /* Tabel Admin Otomatis Scroll Horizontal */
   .admin-card table {
     display: block;
     width: 100%;
@@ -1400,13 +1390,16 @@ img {
 
 /* 3. Tampilan HP Ukuran Kecil (Layar <= 480px) */
 @media (max-width: 480px) {
-  /* Sembunyikan teks nama/edit profil di header agar navbar tidak penuh */
   .header-user-profile .user-meta-info {
     display: none !important;
   }
 
   .brand-title {
     font-size: 0.95rem !important;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr !important;
   }
 
   /* Indikator Stepper Status Pesanan jadi 2x2 di HP Kecil */
