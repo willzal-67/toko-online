@@ -5,6 +5,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
 
+  SharedApp.initSidebar();
+
   const ordersList = document.getElementById("orders-list");
   const filterGroup = document.getElementById("order-filter-group");
   const btnRefresh = document.getElementById("btn-refresh-orders");
@@ -32,8 +34,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   function renderStepper(status) {
     if (status === "Dibatalkan") {
       return `
-        <div style="background: #fff1f2; border: 1px solid #fecdd3; color: #be123c; padding: 10px 14px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; margin: 12px 0;">
-          <i class="fa-solid fa-ban"></i> Pesanan ini telah dibatalkan dan stok produk telah dikembalikan.
+        <div style="margin: 14px 0; padding: 10px 14px; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 8px; color: #e11d48; font-size: 0.78rem; font-weight: 600;">
+          <i class="fa-solid fa-circle-xmark"></i> Pesanan ini telah dibatalkan. Stok produk sudah dikembalikan.
         </div>
       `;
     }
@@ -41,7 +43,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const currentIdx = STEPS.findIndex(s => s.key === status);
 
     return `
-      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; background: #f8fafc; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0;">
+      <div class="order-stepper" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; background: #f8fafc; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0;">
         ${STEPS.map((step, idx) => {
           const isDone = idx <= currentIdx;
           const isCurrent = idx === currentIdx;
